@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Unduh model AlexNet dari Release
+        run: |
+          mkdir -p app/src/main/assets
+          curl -L --fail -o app/src/main/assets/alexnet_tomato.ptl \
+            https://github.com/SyaufaRajani/UAS-PCD/releases/download/v1/alexnet_tomato.ptl
+          ls -lh app/src/main/assets
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TomatoDetector-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
